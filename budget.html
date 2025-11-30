@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apartment Budget Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8892b0;
+            margin-bottom: 32px;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64ffda;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .input-label {
+            font-size: 0.95rem;
+            color: #ccd6f6;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 140px;
+        }
+
+        .input-wrapper::before {
+            content: '$';
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8892b0;
+            font-size: 0.95rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 14px 12px 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            text-align: right;
+            transition: all 0.2s ease;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #64ffda;
+            background: rgba(100, 255, 218, 0.05);
+        }
+
+        .income-input {
+            border-color: rgba(100, 255, 218, 0.3);
+        }
+
+        .income-input:focus {
+            border-color: #64ffda;
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.15);
+        }
+
+        .results-card {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1) 0%, rgba(100, 255, 218, 0.02) 100%);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 0.95rem;
+            color: #ccd6f6;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .total-expenses {
+            color: #ff6b6b;
+        }
+
+        .savings {
+            font-size: 1.4rem;
+        }
+
+        .savings.positive {
+            color: #64ffda;
+        }
+
+        .savings.negative {
+            color: #ff6b6b;
+        }
+
+        .highlight-row {
+            background: rgba(100, 255, 218, 0.08);
+            margin: 0 -28px;
+            padding: 18px 28px;
+            border-radius: 0;
+        }
+
+        .highlight-row:last-child {
+            border-radius: 0 0 14px 14px;
+            margin-bottom: -28px;
+        }
+
+        .reset-button {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: #8892b0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .reset-button:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .percentage-bar {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #8892b0;
+        }
+
+        .bar-container {
+            height: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        .bar-fill.safe {
+            background: linear-gradient(90deg, #64ffda, #4ade80);
+        }
+
+        .bar-fill.warning {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        }
+
+        .bar-fill.danger {
+            background: linear-gradient(90deg, #ff6b6b, #ef4444);
+        }
+
+        .tip {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: rgba(100, 255, 218, 0.08);
+            border-left: 3px solid #64ffda;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+        }
+
+        .tip strong {
+            color: #64ffda;
+        }
+
+        @media (max-width: 500px) {
+            .input-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .input-wrapper {
+                width: 100%;
+            }
+
+            .result-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .highlight-row {
+                margin: 0 -20px;
+                padding: 14px 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Apartment Budget Calculator</h1>
+        <p class="subtitle">Figure out what you need to earn & what you can save</p>
+        <p class="subtitle" style="font-size: 0.85rem; color: #64ffda;">✓ Your numbers are saved automatically</p>
+
+        <!-- Income Section -->
+        <div class="card">
+            <div class="card-title">💰 Your Monthly Income</div>
+            <div class="input-group">
+                <span class="input-label">Take-home pay (after taxes)</span>
+                <div class="input-wrapper">
+                    <input type="number" id="income" class="income-input" value="4500" min="0" step="100">
+                </div>
+            </div>
+        </div>
+
+        <!-- Housing Section -->
+        <div class="card">
+            <div class="card-title">🏠 Housing</div>
+            <div class="input-group">
+                <span class="input-label">Rent</span>
+                <div class="input-wrapper">
+                    <input type="number" id="rent" value="1800" min="0" step="50">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Utilities (electric, water, etc.)</span>
+                <div class="input-wrapper">
+                    <input type="number" id="utilities" value="150" min="0" step="10">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Internet</span>
+                <div class="input-wrapper">
+                    <input type="number" id="internet" value="70" min="0" step="5">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Renters Insurance</span>
+                <div class="input-wrapper">
+                    <input type="number" id="renters-insurance" value="25" min="0" step="5">
+                </div>
+            </div>
+        </div>
+
+        <!-- Transportation Section -->
+        <div class="card">
+            <div class="card-title">🚗 Transportation</div>
+            <div class="input-group">
+                <span class="input-label">Car Lease / Payment</span>
+                <div class="input-wrapper">
+                    <input type="number" id="car-lease" value="400" min="0" step="25">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Car Insurance</span>
+                <div class="input-wrapper">
+                    <input type="number" id="car-insurance" value="180" min="0" step="10">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Gas / Fuel</span>
+                <div class="input-wrapper">
+                    <input type="number" id="gas" value="150" min="0" step="10">
+                </div>
+            </div>
+        </div>
+
+        <!-- Living Expenses Section -->
+        <div class="card">
+            <div class="card-title">🛒 Living Expenses</div>
+            <div class="input-group">
+                <span class="input-label">Groceries</span>
+                <div class="input-wrapper">
+                    <input type="number" id="groceries" value="400" min="0" step="25">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Phone</span>
+                <div class="input-wrapper">
+                    <input type="number" id="phone" value="85" min="0" step="5">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Subscriptions (streaming, etc.)</span>
+                <div class="input-wrapper">
+                    <input type="number" id="subscriptions" value="50" min="0" step="5">
+                </div>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Other expenses</span>
+                <div class="input-wrapper">
+                    <input type="number" id="other" value="200" min="0" step="25">
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card results-card">
+            <div class="card-title">📊 Your Budget Summary</div>
+            
+            <div class="result-row">
+                <span class="result-label">Monthly Income</span>
+                <span class="result-value" id="display-income">$4,500</span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Total Monthly Expenses</span>
+                <span class="result-value total-expenses" id="display-expenses">$3,510</span>
+            </div>
+
+            <div class="result-row highlight-row">
+                <span class="result-label">Monthly Savings</span>
+                <span class="result-value savings positive" id="display-savings">$990</span>
+            </div>
+
+            <div class="percentage-bar">
+                <div class="bar-label">
+                    <span>Expenses vs Income</span>
+                    <span id="expense-percentage">78%</span>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-fill safe" id="expense-bar" style="width: 78%"></div>
+                </div>
+            </div>
+
+            <div class="tip" id="budget-tip">
+                <strong>Tip:</strong> You're in good shape! Financial experts recommend keeping housing costs under 30% of income.
+            </div>
+        </div>
+
+        <!-- Rent Affordability -->
+        <div class="card">
+            <div class="card-title">🎯 Rent Affordability Check</div>
+            <div class="result-row">
+                <span class="result-label">Your rent as % of income</span>
+                <span class="result-value" id="rent-percentage">40%</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Recommended max rent (30%)</span>
+                <span class="result-value" id="recommended-rent">$1,350</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Income needed for this rent</span>
+                <span class="result-value" id="income-needed">$6,000</span>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <button class="reset-button" onclick="resetToDefaults()">↺ Reset to Default Values</button>
+    </div>
+
+    <script>
+        // Default values
+        const defaults = {
+            income: 4500,
+            rent: 1800,
+            utilities: 150,
+            internet: 70,
+            'renters-insurance': 25,
+            'car-lease': 400,
+            'car-insurance': 180,
+            gas: 150,
+            groceries: 400,
+            phone: 85,
+            subscriptions: 50,
+            other: 200
+        };
+
+        // Storage key
+        const STORAGE_KEY = 'apartmentBudgetData';
+
+        // Get all input elements
+        const inputs = {
+            income: document.getElementById('income'),
+            rent: document.getElementById('rent'),
+            utilities: document.getElementById('utilities'),
+            internet: document.getElementById('internet'),
+            rentersInsurance: document.getElementById('renters-insurance'),
+            carLease: document.getElementById('car-lease'),
+            carInsurance: document.getElementById('car-insurance'),
+            gas: document.getElementById('gas'),
+            groceries: document.getElementById('groceries'),
+            phone: document.getElementById('phone'),
+            subscriptions: document.getElementById('subscriptions'),
+            other: document.getElementById('other')
+        };
+
+        // Display elements
+        const displays = {
+            income: document.getElementById('display-income'),
+            expenses: document.getElementById('display-expenses'),
+            savings: document.getElementById('display-savings'),
+            expensePercentage: document.getElementById('expense-percentage'),
+            expenseBar: document.getElementById('expense-bar'),
+            budgetTip: document.getElementById('budget-tip'),
+            rentPercentage: document.getElementById('rent-percentage'),
+            recommendedRent: document.getElementById('recommended-rent'),
+            incomeNeeded: document.getElementById('income-needed')
+        };
+
+        // Load saved values from localStorage
+        function loadSavedValues() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    // Apply saved values to inputs
+                    Object.keys(data).forEach(key => {
+                        const input = document.getElementById(key);
+                        if (input) {
+                            input.value = data[key];
+                        }
+                    });
+                }
+            } catch (e) {
+                console.log('Could not load saved values');
+            }
+        }
+
+        // Save current values to localStorage
+        function saveValues() {
+            try {
+                const data = {};
+                document.querySelectorAll('input[type="number"]').forEach(input => {
+                    data[input.id] = parseFloat(input.value) || 0;
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.log('Could not save values');
+            }
+        }
+
+        // Reset to default values
+        function resetToDefaults() {
+            if (confirm('Reset all values to defaults? Your saved numbers will be cleared.')) {
+                Object.keys(defaults).forEach(key => {
+                    const input = document.getElementById(key);
+                    if (input) {
+                        input.value = defaults[key];
+                    }
+                });
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {}
+                calculate();
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '$' + Math.abs(amount).toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        // Calculate and update all values
+        function calculate() {
+            // Get values
+            const income = parseFloat(inputs.income.value) || 0;
+            const rent = parseFloat(inputs.rent.value) || 0;
+            const utilities = parseFloat(inputs.utilities.value) || 0;
+            const internet = parseFloat(inputs.internet.value) || 0;
+            const rentersInsurance = parseFloat(inputs.rentersInsurance.value) || 0;
+            const carLease = parseFloat(inputs.carLease.value) || 0;
+            const carInsurance = parseFloat(inputs.carInsurance.value) || 0;
+            const gas = parseFloat(inputs.gas.value) || 0;
+            const groceries = parseFloat(inputs.groceries.value) || 0;
+            const phone = parseFloat(inputs.phone.value) || 0;
+            const subscriptions = parseFloat(inputs.subscriptions.value) || 0;
+            const other = parseFloat(inputs.other.value) || 0;
+
+            // Calculate totals
+            const totalExpenses = rent + utilities + internet + rentersInsurance + 
+                                  carLease + carInsurance + gas + 
+                                  groceries + phone + subscriptions + other;
+            
+            const savings = income - totalExpenses;
+            const expensePercent = income > 0 ? (totalExpenses / income) * 100 : 0;
+            const rentPercent = income > 0 ? (rent / income) * 100 : 0;
+            const recommendedRent = income * 0.30;
+            const incomeNeeded = rent / 0.30;
+
+            // Update displays
+            displays.income.textContent = formatCurrency(income);
+            displays.expenses.textContent = formatCurrency(totalExpenses);
+            
+            // Savings display
+            if (savings >= 0) {
+                displays.savings.textContent = formatCurrency(savings);
+                displays.savings.className = 'result-value savings positive';
+            } else {
+                displays.savings.textContent = '-' + formatCurrency(savings);
+                displays.savings.className = 'result-value savings negative';
+            }
+
+            // Expense percentage bar
+            const displayPercent = Math.min(expensePercent, 100);
+            displays.expensePercentage.textContent = Math.round(expensePercent) + '%';
+            displays.expenseBar.style.width = displayPercent + '%';
+            
+            if (expensePercent <= 70) {
+                displays.expenseBar.className = 'bar-fill safe';
+            } else if (expensePercent <= 90) {
+                displays.expenseBar.className = 'bar-fill warning';
+            } else {
+                displays.expenseBar.className = 'bar-fill danger';
+            }
+
+            // Budget tip
+            if (expensePercent > 100) {
+                displays.budgetTip.innerHTML = '<strong>⚠️ Warning:</strong> Your expenses exceed your income by ' + formatCurrency(Math.abs(savings)) + '. Consider reducing costs or increasing income.';
+            } else if (expensePercent > 90) {
+                displays.budgetTip.innerHTML = '<strong>⚠️ Tight Budget:</strong> You\'re spending ' + Math.round(expensePercent) + '% of your income. Try to keep some cushion for emergencies.';
+            } else if (expensePercent > 70) {
+                displays.budgetTip.innerHTML = '<strong>💡 Tip:</strong> You\'re at ' + Math.round(expensePercent) + '% of income. Consider building an emergency fund with your ' + formatCurrency(savings) + ' monthly savings.';
+            } else {
+                displays.budgetTip.innerHTML = '<strong>✨ Great job!</strong> You\'re only spending ' + Math.round(expensePercent) + '% of your income. You have healthy room for savings and investments.';
+            }
+
+            // Rent affordability
+            displays.rentPercentage.textContent = Math.round(rentPercent) + '%';
+            displays.rentPercentage.style.color = rentPercent <= 30 ? '#64ffda' : rentPercent <= 40 ? '#fbbf24' : '#ff6b6b';
+            displays.recommendedRent.textContent = formatCurrency(recommendedRent);
+            displays.incomeNeeded.textContent = formatCurrency(incomeNeeded);
+
+            // Save after each change
+            saveValues();
+        }
+
+        // Add event listeners to all inputs
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Load saved values on page load
+        loadSavedValues();
+        
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
